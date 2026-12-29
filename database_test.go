@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"fmt"
 	"testing"
+	"time"
 
 	_ "github.com/go-sql-driver/mysql"
 )
@@ -38,7 +39,7 @@ func TestQuerySql(t *testing.T) {
 
 	ctx := context.Background()
 
-	script := "SELECT id, name FROM customer"
+	script := "SELECT id, name, email, balance, rating, created_at, birth_date, married FROM customer"
 
 	rows, err := db.QueryContext(ctx, script)
 	if err != nil {
@@ -48,15 +49,32 @@ func TestQuerySql(t *testing.T) {
 
 	for rows.Next() {
 		var id, name string
-		err = rows.Scan(&id, &name)
+		var email sql.NullString
+		var balance int32
+		var rating float64
+		var created_at time.Time
+		var birth_date sql.NullTime
+		var married bool
+
+		err = rows.Scan(&id, &name, &email, &balance, &rating, &created_at, &birth_date, &married)
 		if err != nil {
 			panic(err)
 		}
 
 		fmt.Println("Id", id)
 		fmt.Println("Name", name)
-
+		if email.Valid {
+			fmt.Println("Email", email.String)
+		}
+		fmt.Println("Balance", balance)
+		fmt.Println("Rating", rating)
+		fmt.Println("Created At", created_at)
+		if birth_date.Valid {
+			fmt.Println("Birth Date", birth_date.Time)
+		}
+		fmt.Println("Married", married)
+		fmt.Println("----------------------------------------")
 	}
 
-	fmt.Println("Success insert a new customer")
+	fmt.Println("Success query to customer table")
 }
