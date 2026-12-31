@@ -205,3 +205,42 @@ func TestPrepareStatement(t *testing.T) {
 
 	}
 }
+
+func TestTransaction(t *testing.T) {
+	db := GetConnection()
+	defer db.Close()
+
+	ctx := context.Background()
+	tx, err := db.Begin()
+	if err != nil {
+		panic(err)
+	}
+
+	// do transaction here
+
+	script := "INSERT INTO comments(email, comment) VALUES (?, ?)"
+	for i := 0; i < 10; i++ {
+		email := "anggyar" + strconv.Itoa(i) + "@mail.com"
+		comment := "Comment ke " + strconv.Itoa(i)
+
+		result, err := tx.ExecContext(ctx, script, email, comment)
+		if err != nil {
+			panic(err)
+		}
+
+		id, err := result.LastInsertId()
+		if err != nil {
+			panic(err)
+		}
+
+		fmt.Println("Comment Id", id)
+
+	}
+
+	err = tx.Commit()
+
+	// err = tx.Rollback() -> akan mengembalikan data seperti awal.
+	if err != nil {
+		panic(err)
+	}
+}
